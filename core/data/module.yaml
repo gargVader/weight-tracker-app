@@ -4,8 +4,8 @@ product:
 
 dependencies:
   - //domain
-  - androidx.room:room-runtime:2.8.4
-  - androidx.sqlite:sqlite-bundled:2.6.2
+  - androidx.room:room-runtime:2.8.5
+  - androidx.sqlite:sqlite-bundled:2.7.1
   - org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0
   - org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
 
@@ -16,7 +16,7 @@ settings:
   kotlin:
     ksp:
       processors:
-        - androidx.room:room-compiler:2.8.4
+        - androidx.room:room-compiler:2.8.5
 
 settings@android:
   kotlin:
