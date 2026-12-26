@@ -2,9 +2,7 @@ product: android/app
 
 dependencies:
   - //composeApp
-  - //feature/profile
   - //feature/scale
-  - //feature/history
   - //feature/settings
   - //domain
   - //core/data
@@ -20,7 +18,6 @@ dependencies:
   - org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
   - $libs.androidx.activity.compose
   - $libs.androidx.lifecycle.runtime.compose
-  - androidx.lifecycle:lifecycle-runtime-ktx:2.11.1
   - androidx.health.connect:connect-client:1.1.0
   - $compose.preview
   - $compose.uiTooling

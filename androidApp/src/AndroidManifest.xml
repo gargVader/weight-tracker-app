@@ -10,6 +10,7 @@
         <package android:name="com.google.android.apps.healthdata" />
     </queries>
     <application
+        android:name=".TrackerApplication"
         android:allowBackup="false"
         android:label="Weight Tracker"
         android:icon="@mipmap/ic_launcher"
