@@ -1,0 +1,14 @@
+product:
+  type: kmp/lib
+  platforms: [ android ]
+
+dependencies:
+  - //domain
+  - //core/bluetooth
+  - org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0
+  - org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
+  - androidx.health.connect:connect-client:1.1.0
+
+test-dependencies:
+  - junit:junit:4.13.2
+  - org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0

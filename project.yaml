@@ -1,0 +1,13 @@
+modules:
+  - androidApp
+  - composeApp
+  - core/bluetooth
+  - core/data
+  - core/ui
+  - domain
+  - feature/history
+  - feature/profile
+  - feature/scale
+  - feature/settings
+  - platform/android
+  - sdk_cm3_hm
