@@ -12,6 +12,10 @@ scale for eligible first-time members, subject to stock. Official scale data
 integration requires a paid chocoZAP subscription. This standalone receiver has
 no membership check.
 
+## Demo
+
+[Watch the demo video](docs/video/demo_video.mp4).
+
 ## Screenshots
 
 Emulator views with a fictional sample profile and no scale readings.
