@@ -6,12 +6,13 @@ import com.girish.healthtracker.domain.Composition
 import com.girish.healthtracker.domain.ExportStatus
 import com.girish.healthtracker.domain.Measurement
 import com.girish.healthtracker.ui.TrackerTheme
+import kotlin.time.Clock
 
 private val previewMeasurement = Measurement(
     id = "preview",
-    measuredAtEpochMs = 1_700_000_000_000,
+    measuredAtEpochMs = Clock.System.now().toEpochMilliseconds(),
     zoneOffsetSeconds = 32_400,
-    weightKg = 70.25,
+    weightKg = 72.4,
     impedanceOhms = 500.0,
     heartRateBpm = 72,
     composition = Composition(bmi = 24.3, bodyFatPct = 20.0, musclePct = 45.0, waterPct = 55.0, bmrKcal = 1_600),
@@ -29,7 +30,16 @@ private fun HistoryEmptyPreview() {
 @Composable
 private fun HistoryListPreview() {
     TrackerTheme {
-        HistoryScreen(listOf(previewMeasurement), mapOf("preview" to ExportStatus.WRITTEN), null, {})
+        HistoryScreen(
+            listOf(
+                previewMeasurement,
+                previewMeasurement.copy(id = "previous", measuredAtEpochMs = previewMeasurement.measuredAtEpochMs - 86_400_000, weightKg = 72.6),
+                previewMeasurement.copy(id = "older", measuredAtEpochMs = previewMeasurement.measuredAtEpochMs - 172_800_000, weightKg = 72.8),
+            ),
+            mapOf("preview" to ExportStatus.WRITTEN),
+            null,
+            {},
+        )
     }
 }
 
