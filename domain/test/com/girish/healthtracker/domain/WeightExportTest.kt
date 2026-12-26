@@ -75,6 +75,8 @@ class WeightExportTest {
         val valid = Profile(170, 2000, 7, BodyCompositionSex.FEMALE, 0)
         assertTrue(valid.validationErrors(date).isEmpty())
         assertEquals(listOf(ValidationError.INVALID_HEIGHT), valid.copy(heightCm = 0).validationErrors(date))
+        assertEquals(listOf(ValidationError.INVALID_HEIGHT), valid.copy(heightCm = 301).validationErrors(date))
+        assertTrue(valid.copy(heightCm = 300).validationErrors(date).isEmpty())
         assertEquals(listOf(ValidationError.INVALID_BIRTH_YEAR), valid.copy(birthYear = 2027).validationErrors(date))
         assertEquals(listOf(ValidationError.INVALID_BIRTH_MONTH), valid.copy(birthMonth = 13).validationErrors(date))
         assertEquals(listOf(ValidationError.INVALID_AGE), valid.copy(birthYear = 2026).validationErrors(date))

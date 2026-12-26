@@ -12,7 +12,7 @@ enum class ValidationError {
 
 /** [asOf] is supplied by the caller so validation uses the relevant local date. */
 fun Profile.validationErrors(asOf: LocalDate): List<ValidationError> = buildList {
-    if (heightCm <= 0) add(ValidationError.INVALID_HEIGHT)
+    if (heightCm !in 1..300) add(ValidationError.INVALID_HEIGHT)
     if (birthYear !in 1..asOf.year) add(ValidationError.INVALID_BIRTH_YEAR)
     if (birthMonth != null && birthMonth !in 1..12) add(ValidationError.INVALID_BIRTH_MONTH)
     if (birthYear in 1..asOf.year && (birthMonth == null || birthMonth in 1..12) && ageAt(asOf) !in 0..130) {
