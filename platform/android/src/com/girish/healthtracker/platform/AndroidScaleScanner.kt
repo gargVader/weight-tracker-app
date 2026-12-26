@@ -32,7 +32,7 @@ class AndroidScaleScanner(context: Context) : ScaleScanner {
         override fun onBatchScanResults(results: MutableList<ScanResult>) = results.forEach(::receive)
         override fun onScanFailed(errorCode: Int) {
             activeScanner = null
-            mutableState.value = ScanState.Failed("Bluetooth scan failed (code $errorCode). Tap Scan to retry.")
+            mutableState.value = ScanState.Failed("Bluetooth scan failed (code $errorCode). Tap Start weighing to retry.")
         }
     }
 
@@ -49,7 +49,7 @@ class AndroidScaleScanner(context: Context) : ScaleScanner {
             )
             if (sent.isFailure) {
                 stop()
-                mutableState.value = ScanState.Failed("Measurement processing could not keep up. Tap Scan to retry.")
+                mutableState.value = ScanState.Failed("Measurement processing could not keep up. Tap Start weighing to retry.")
                 return
             }
         }
