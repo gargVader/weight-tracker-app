@@ -14,7 +14,6 @@ dependencies:
   - //feature/history
   - //feature/settings
   - //domain
-  - //core/data
   - //core/bluetooth
   - //sdk_cm3_hm
   - //core/ui
