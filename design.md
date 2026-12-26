@@ -1,297 +1,228 @@
-# Design a minimal, delightful weight-tracking app
-
-Refine the existing **Weight Tracker** Android app designs rather than starting an unnecessary redesign. Preserve the established visual style and layout wherever suitable, applying the changes below consistently across the complete experience.
-
-The app receives measurements from a CM3-HM body-composition scale. The experience should feel **sleek, calm, effortless, and thoughtfully crafted**. Prioritize simplicity over feature density. Design for an ordinary person who wants to step on their scale, see their weight, and move on—not someone interested in Bluetooth protocols or technical diagnostics.
-
-Maintain an original visual identity, not a copy of another app.
-
-## 1. Product context and boundaries
-
-The app:
-- Receives live weight and finalized measurements from a nearby scale.
-- Stores measurements locally on the phone.
-- Calculates body-composition estimates using a small personal profile.
-- Optionally writes **only finalized weight** to Android Health Connect.
-- Provides measurement history and individual measurement details.
-- Requests the necessary Bluetooth-related runtime permission automatically on opening when needed, even before first-run profile setup.
-- Starts scanning automatically when a saved profile and permission are ready, Bluetooth is enabled, and the app is foregrounded. No initial Start weighing tap is needed.
-
-Important constraints:
-- No account, subscription screen, advertisements, social features, or cloud sync.
-- No ChocoZAP login or branding. This is an independent app.
-- No reading health records from Health Connect.
-- No background scale scanning: scan only while the app is foregrounded.
-- Offer **Stop scanning** while searching. After the user stops, show **Start weighing** to let them resume.
-- A user's Stop choice persists throughout the current session, including tab switches, rotation, and background/foreground transitions. A fresh launch may start scanning automatically again when ready. Returning to the foreground may resume scanning only if the user has not stopped it and all prerequisites are ready.
-- Sometimes only weight is available. That is still a successful measurement.
-- Support metric units: kilograms and centimeters.
-- Do not invent goals, reminders, workouts, nutrition tracking, or health scores.
-- Do not introduce pairing flows or device lists.
-
-**Guiding principle: one clear purpose, one obvious next action.**
-
-## 2. Visual direction
-
-Use:
-- Generous whitespace and strong alignment.
-- Warm off-white backgrounds, near-black typography, and one restrained accent—preferably deep teal or emerald.
-- A matching dark theme with soft charcoal surfaces rather than pure black everywhere.
-- Clean, highly legible sans-serif typography.
-- Large, beautiful weight numerals with tabular digits so changing values do not jump horizontally.
-- Subtle rounded surfaces and comfortable touch targets.
-- Simple outlined icons rather than letters, decorative illustrations, or excessive iconography.
-- Minimal borders and shadows.
-
-Avoid:
-- A dashboard full of cards.
-- Gradients everywhere, glassmorphism, neon colors, heavy shadows, and decorative graphs.
-- Repeated explanatory paragraphs.
-- Large technical status banners.
-- Red/green judgments about whether someone’s weight or body composition is “good” or “bad.”
-
-The app should feel premium because of its proportions, typography, transitions, and interaction quality—not visual complexity.
-
-## 3. Navigation
-
-Use three bottom destinations:
-
-1. **Weigh**
-2. **History**
-3. **Settings**
-
-Profile editing is accessible from Settings. Measurement details open from History.
-
-Keep navigation familiar, compact, and accessible. Preserve each tab’s state when switching between tabs, including the user's decision to stop scanning. Do not introduce a floating action button unless it genuinely simplifies the experience.
-
-## 4. First-run profile setup
-
-Use one short, welcoming screen—not an onboarding carousel.
-
-On opening, request the necessary native Bluetooth-related runtime access if needed, even before the profile is saved. The profile screen must remain usable if access is denied. Once the profile is saved and all scanning prerequisites are ready, scanning begins automatically while foregrounded.
-
-Suggested heading:
-
-**“A little about you”**
-
-Collect:
-- Height in centimeters.
-- Birth year.
-- Optional birth month.
-- Sex selection used for body-composition estimates.
-
-Do not request an exact birth day, email address, username, or medical questionnaire.
-
-Use a single primary action:
-
-**“Save and continue”**
-
-Include one quiet reassurance:
-
-**“Your information stays on this phone.”**
-
-Keep explanations behind a small information affordance where necessary. Use clear inline validation, appropriate numeric keyboards, and a simple month picker.
-
-The same form should support editing later, with Save and Cancel actions. Unsaved input should survive screen rotation.
-
-## 5. Weigh screen: the signature experience
-
-Make weight the unmistakable focal point. Clearly distinguish searching, a live reading, waiting for the reading to settle, and a final saved result through short, nontechnical language.
-
-### Ready or stopped
-
-Show the most recent saved weight, if available, with a small measurement date. Scanning starts automatically when the saved profile, permission, and Bluetooth are ready and the app is foregrounded.
-
-After the user has stopped scanning, show one prominent action:
-
-**“Start weighing”**
-
-For a first-time user with no measurements, use a simple empty state and a brief instruction—not a tutorial.
-
-### Searching
-
-While scanning, show:
-
-**“Step onto your scale”**
-
-Offer a clearly accessible **“Stop scanning”** action. Stopping persists across tabs, rotation, and background/foreground transitions for the current session; **Start weighing** resumes scanning when prerequisites are ready. A fresh launch returns to automatic scanning when ready.
-
-Keep the searching background static and uncluttered.
-
-Do not show “BLE,” “scanning advertisements,” “manufacturer data,” or connection logs.
-
-### Live weight
-
-Display the changing weight prominently.
-
-Use smooth, restrained transitions without making the value difficult to read. The displayed number must remain accurate; do not show invented intermediate values.
-
-### Settling
-
-When a stable weight arrives, show:
-
-**“Hold still for a moment”**
-
-Keep the weight visible while the app briefly waits for additional measurements.
-
-Do not explain impedance or display an artificial percentage-complete indicator.
-
-### Saved
-
-Once the measurement has been saved locally:
-- Show a small confirmation animation.
-- Display **“Saved”**.
-- Trigger one gentle confirmation haptic.
-- Optionally reveal one or two secondary estimates, such as BMI and body fat, when available.
-
-A missing body-composition estimate must not look like an error. Weight-only results are valid and useful.
-
-Health Connect export should not block or dominate this success moment. A locally saved measurement remains successful even when health access is unavailable.
-
-### Permission and failure states
-
-Use short, actionable language:
-- “Allow access to find your scale.”
-- “Turn on Bluetooth to continue.”
-- “We couldn’t start. Try again.”
-
-Use actual Android permission dialogs, not custom imitations. Automatically request the necessary runtime permission on opening when needed: Nearby devices on Android 12 and later, or location permission on earlier Android versions. Keep the rest of the UI usable if permission is denied, with a clear retry or settings path; do not repeatedly prompt. When Bluetooth is off, offer a clear way to turn it on.
-
-On older Android versions, provide the necessary location-permission explanation without suggesting that the app tracks the user’s location.
-
-Keep Health Connect authorization separate in Settings. Do not promise that a scale has been found before an actual reading arrives.
-
-## 6. History
-
-Design a quiet, readable history screen.
-
-Use:
-- A chronological list grouped by day or another simple date treatment.
-- Weight as the primary information.
-- A small time label.
-- An optional secondary estimate only when useful.
-
-A compact weight-trend line may appear when there are enough saved measurements. Keep it secondary to the actual records. Do not add elaborate dashboards, goal lines, health grades, or invented progress percentages.
-
-Selecting a record opens its details.
-
-For an empty history, use a friendly sentence and a clear route back to weighing. Avoid oversized illustrations or promotional copy.
-
-## 7. Measurement details
-
-Show:
-- Weight prominently.
-- Measurement date and time.
-- Available body-composition estimates in a restrained layout.
-
-Prioritize:
-- Body fat.
-- Muscle.
-- Water.
-- BMI.
-
-Keep additional estimates behind **“More estimates”** if necessary. Do not expose raw impedance or protocol information in the normal experience.
-
-Avoid presenting an algorithm’s calculated target weight as a personal goal or recommendation.
-
-For unavailable estimates:
-- Never display zero as a substitute.
-- Prefer omission or a quiet “Not available.”
-- Do not imply that the weight measurement failed.
-
-Include a brief, discoverable note:
-
-**“Body-composition values are estimates, not medical measurements.”**
-
-Do not repeat this warning prominently on every screen.
-
-## 8. Settings
-
-Keep Settings short:
-
-### Profile
-A simple **“Edit profile”** row.
-
-### Health Connect
-A compact card with these states:
-- Not connected: **“Connect Health Connect.”**
-- Connected: **“Connected · Weight only.”**
-- Unavailable: **“Not available on this phone.”**
-- Pending exports: a quiet status with **“Try again”** when appropriate.
-
-Explain the permission in one sentence:
-
-**“Save your weight to Health Connect.”**
-
-Do not expose an “outbox,” technical export statuses, or background-worker terminology.
-
-Do not create a sync toggle that implies functionality the app does not have. Authorization and management should use Android’s native health-access experience and remain separate from Bluetooth-related permission.
-
-### Privacy and estimates
-Provide brief information through a small sheet or secondary view. Keep the main Settings screen uncluttered.
-
-## 9. Motion design
-
-Animations should make state changes understandable and satisfying.
-
-Suggested behavior:
-- Button feedback: approximately 100–150 ms.
-- Screen and sheet transitions: approximately 180–250 ms.
-- Measurement confirmation: a brief checkmark or gentle settling transition.
-- New history entry: a subtle fade or position transition.
-
-Avoid:
-- Confetti.
-- Bouncing every element.
-- Large or distracting animated backgrounds.
-- Endless spinners without meaningful context.
-- Artificial progress bars.
-- Animations that delay interaction.
-
-Animations must be interruptible and must not replay a measurement-success celebration when reopening a screen or rotating the phone.
-
-Respect reduced-motion preferences. Provide equivalent static states, including a static searching treatment.
-
-## 10. Haptics
-
-Use haptics selectively, not on every interaction.
-
-Good moments:
-- An explicit tap on **Start weighing**: light tactile feedback.
-- Saving a finalized measurement locally: one confirmation haptic.
-- A meaningful picker selection: subtle selection feedback.
-- Form validation failure: an optional gentle warning.
-
-Do not vibrate:
-- For automatic scanning startup or foreground resume.
-- For every changing weight value.
-- For incoming scale broadcasts.
-- On every animation frame.
-- Repeatedly while waiting.
-- Again when the same measurement later exports to Health Connect.
-
-Respect system haptic settings and devices without suitable hardware. Haptics should enhance feedback, never be the only way to communicate something.
-
-## 11. Accessibility and language
-
-- Maintain readable contrast and support larger text.
-- Use touch targets of at least 48 dp.
-- Provide accessible labels for icons and changing measurement states.
-- Do not announce every live-weight update to screen readers; prioritize meaningful transitions and the finalized result.
-- Never rely solely on color, animation, or vibration.
-- Use short, warm, nonjudgmental language.
-- Avoid guilt, streak pressure, comparisons, and medical claims.
-
-## 12. Deliverables
-
-Provide:
-1. High-fidelity designs for all main screens and their important states, refining the existing designs rather than needlessly redesigning them.
-2. Light and dark themes.
-3. A connected prototype covering permission and setup → automatic searching → weighing → saved result → history → details, including Stop scanning and manual restart.
-4. Permission, unavailable-service, empty, and weight-only states.
-5. A small reusable component library and design tokens.
-6. A motion-and-haptics specification listing triggers, durations, semantic feedback types, and reduced-motion alternatives.
-
-Keep the designs practical to implement with Compose Multiplatform and native Android interactions.
-
-**Final quality test:** A nontechnical person should understand how to take their first measurement within a few seconds. Remove any element that does not help them act, understand their result, or feel confident that it was saved.
+---
+name: "Weight Tracker"
+description: "A calm, warm-minimalist Android design system for effortless daily weight tracking with a CM3-HM body-composition scale."
+---
+
+## Overview
+
+Weight Tracker is a quiet, single-purpose Android utility designed for an ordinary person who wants to step on their scale, see their weight, and move on. Built on warm off-white paper surfaces (`#F6F3EC`), crisp deep-charcoal ink (`#16201F`), and a restrained deep teal accent (`#0F6B5E`), the interface pairs expressive **Bricolage Grotesque** tabular numerals with legible **Instrument Sans** body copy. The aesthetic is **Warm Minimalism**: generous whitespace, hairline sand dividers (`#E2DCCD`), zero decorative cards or red/green health judgments, and a matching soft-charcoal dark theme (`#141615`).
+
+## Colors
+
+The palette preserves the warm paper-and-ink identity of the Weight Tracker app while providing a calm, soft-charcoal dark theme (never pure `#000000`) and WCAG AA contrast across all foreground/background pairs.
+
+- **Primary (`#0F6B5E` light / `#6BC4B4` dark):** Deep teal reserved for primary actions (`Start weighing`, `Save and continue`), active tab indicators, and subtle trend lines.
+- **Surfaces:** Warm off-white (`#F6F3EC`) in light mode and soft charcoal (`#141615`) in dark mode, with subtle tonal steps for bottom sheets and grouped controls.
+- **Neutrals & Hairlines:** Deep charcoal-slate (`#16201F`) for primary text, muted sage-slate (`#5B6663`) for timestamps and secondary labels, and warm sand (`#E2DCCD`) for 1px hairline dividers.
+- **Semantic States:** Used sparingly for form validation or unavailable-service prompts—never for judging weight or body composition as "good" or "bad."
+
+```yaml
+colors:
+  brand-teal: "#0F6B5E"
+  warm-paper: "#F6F3EC"
+  warm-sand: "#E2DCCD"
+  light:
+    primary: "#0F6B5E"
+    on-primary: "#FFFFFF"
+    primary-container: "#D8EDE9"
+    on-primary-container: "#09433B"
+    secondary: "#4D5C58"
+    on-secondary: "#FFFFFF"
+    secondary-container: "#E2DCCD"
+    on-secondary-container: "#16201F"
+    surface: "#F6F3EC"
+    surface-dim: "#EAE5DA"
+    surface-bright: "#FAF8F4"
+    surface-container-lowest: "#FFFFFF"
+    surface-container-low: "#FAF8F3"
+    surface-container: "#EFECE3"
+    surface-container-high: "#E6E1D5"
+    on-surface: "#16201F"
+    on-surface-variant: "#5B6663"
+    outline: "#5B6663"
+    outline-variant: "#E2DCCD"
+    error: "#B3261E"
+    on-error: "#FFFFFF"
+    error-container: "#F9DEDC"
+    on-error-container: "#410E0B"
+  dark:
+    primary: "#6BC4B4"
+    on-primary: "#052B25"
+    primary-container: "#0F6B5E"
+    on-primary-container: "#D8F4EE"
+    secondary: "#A5B5B0"
+    on-secondary: "#192623"
+    secondary-container: "#2C3331"
+    on-secondary-container: "#E6E3DC"
+    surface: "#141615"
+    surface-dim: "#101211"
+    surface-bright: "#262A28"
+    surface-container-lowest: "#0F1110"
+    surface-container-low: "#1B1E1D"
+    surface-container: "#222624"
+    surface-container-high: "#2C312F"
+    on-surface: "#F2EFE8"
+    on-surface-variant: "#A3ABA8"
+    outline: "#8C9491"
+    outline-variant: "#323836"
+    error: "#F2B8B5"
+    on-error: "#601410"
+    error-container: "#8C1D18"
+    on-error-container: "#F9DEDC"
+```
+
+## Typography
+
+**Bricolage Grotesque** anchors the giant weight numerals (`96px` with `tabular-nums` so live readings never jitter horizontally) and section/metric headings (`24px`). **Instrument Sans** handles all UI labels, timestamps, form inputs, and helper copy at comfortable mobile sizes (`13px`–`16px`).
+
+```yaml
+typography:
+  display-lg:
+    fontFamily: "Bricolage Grotesque"
+    fontSize: 96px
+    fontWeight: 600
+    lineHeight: 96px
+    letterSpacing: -2px
+  display-lg-mobile:
+    fontFamily: "Bricolage Grotesque"
+    fontSize: 80px
+    fontWeight: 600
+    lineHeight: 84px
+    letterSpacing: -1.5px
+  headline-lg:
+    fontFamily: "Bricolage Grotesque"
+    fontSize: 24px
+    fontWeight: 500
+    lineHeight: 32px
+    letterSpacing: -0.3px
+  headline-md:
+    fontFamily: "Bricolage Grotesque"
+    fontSize: 24px
+    fontWeight: 600
+    lineHeight: 29px
+    letterSpacing: -0.3px
+  title-lg:
+    fontFamily: "Instrument Sans"
+    fontSize: 16px
+    fontWeight: 500
+    lineHeight: 24px
+    letterSpacing: 0px
+  title-md:
+    fontFamily: "Instrument Sans"
+    fontSize: 15px
+    fontWeight: 500
+    lineHeight: 22.5px
+    letterSpacing: 0px
+  body-lg:
+    fontFamily: "Instrument Sans"
+    fontSize: 15px
+    fontWeight: 400
+    lineHeight: 22px
+    letterSpacing: 0px
+  body-md:
+    fontFamily: "Instrument Sans"
+    fontSize: 13px
+    fontWeight: 400
+    lineHeight: 19.5px
+    letterSpacing: 0px
+  label-lg:
+    fontFamily: "Instrument Sans"
+    fontSize: 16px
+    fontWeight: 500
+    lineHeight: 24px
+    letterSpacing: 0px
+  label-md:
+    fontFamily: "Instrument Sans"
+    fontSize: 13px
+    fontWeight: 400
+    lineHeight: 18px
+    letterSpacing: 0.1px
+  label-sm:
+    fontFamily: "Instrument Sans"
+    fontSize: 12px
+    fontWeight: 500
+    lineHeight: 16px
+    letterSpacing: 0.2px
+```
+
+## Layout & Spacing
+
+Mobile-first single-column layout (`390px`–`412px` Android viewport) with generous `24px` horizontal page margins and a `4px`/`8px` spatial grid. Touch targets are strictly `>= 48px` (`48dp`). Content is grouped by whitespace and `1px` `outline-variant` hairlines rather than nested card boxes. Bottom navigation uses three fixed destinations (`Weigh`, `History`, `Settings`).
+
+```yaml
+spacing:
+  xs: 4px
+  sm: 8px
+  md: 12px
+  lg: 16px
+  xl: 24px
+  2xl: 32px
+  3xl: 48px
+  page-margin: 24px
+```
+
+## Elevation & Depth
+
+Flat, paper-like hierarchy. Light mode relies on `surface` (`#F6F3EC`) with `1px` `outline-variant` (`#E2DCCD`) hairlines and subtle tonal shifts (`surface-container-low`) for inputs and secondary surfaces. Dark mode uses soft charcoal tonal steps (`#141615` → `#1B1E1D` → `#222624`) without heavy drop shadows or glassmorphism.
+
+## Shapes
+
+Generous pill shapes (`9999px`) for primary and secondary action buttons (`Start weighing`, `Stop scanning`, `Save and continue`), paired with soft `12px`–`16px` corners for form inputs, compact Health Connect cards, and bottom sheets.
+
+```yaml
+rounded:
+  sm: 8px
+  DEFAULT: 12px
+  md: 12px
+  lg: 16px
+  xl: 24px
+  full: 9999px
+```
+
+## Motion & Micro-interaction
+
+Animations clarify state transitions (searching → live weight → settling → saved) without distracting loops or artificial progress bars. All animations are interruptible, never replay on rotation or screen re-entry, and respect `prefers-reduced-motion` (falling back to instant opacity/state swaps and a static searching treatment).
+
+```yaml
+motion:
+  button-feedback:
+    duration: 120ms
+    delay: 0ms
+    timingFunction: cubic-bezier(0.2, 0, 0, 1)
+  sheet-transition:
+    duration: 220ms
+    delay: 0ms
+    timingFunction: cubic-bezier(0.2, 0, 0, 1)
+  screen-transition:
+    duration: 200ms
+    delay: 0ms
+    timingFunction: cubic-bezier(0.2, 0, 0, 1)
+  measurement-saved:
+    duration: 240ms
+    delay: 0ms
+    timingFunction: cubic-bezier(0.16, 1, 0.3, 1)
+  history-entry:
+    duration: 180ms
+    delay: 0ms
+    timingFunction: ease-out
+```
+
+## Voice & Content Strategy
+
+- **Tone:** Calm, plain-spoken, nonjudgmental, and nontechnical. Never use BLE/protocol jargon (`advertisements`, `impedance`, `outbox`, `worker`) and never judge weight or body composition with red/green indicators, streaks, or scores.
+- **Capitalisation:** Sentence case everywhere (`Start weighing`, `Stop scanning`, `Step onto your scale`, `Hold still for a moment`, `More estimates`).
+- **Numbers & Units:** Metric only (`kg`, `cm`, `%`, `kcal`), formatted with `tabular-nums` (e.g., `72.4 kg`). Unavailable estimates read `"Not available"`—never `0`.
+- **Reassurance & Disclaimers:** Keep explanations quiet and discoverable (`"Your information stays on this phone."` on profile setup; `"Body-composition values are estimates, not medical measurements."` on measurement details).
+
+## Components
+
+The app-side design-system components are implemented in
+[`core/ui/src/com/girish/healthtracker/ui/TrackerTheme.kt`](core/ui/src/com/girish/healthtracker/ui/TrackerTheme.kt):
+
+- **Typography** — `TrackerText` and `TrackerTextRole`
+- **Buttons** — `TrackerButton` and `TrackerButtonStyle`
+- **Layout** — `TrackerPage`, `TrackerDivider`, and `TrackerBottomNavigation`
+- **Metrics and status** — `MetricCard` and the plain, non-card `StatusCard`
+
+Figma sticker sheets are design references; the Kotlin Compose components are
+the canonical implementations used by the Android app.
