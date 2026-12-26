@@ -252,6 +252,27 @@ each platform's file path or creating the platform dependency bundle. Do not
 mirror every platform service with `expect`/`actual`; keep behavior behind
 testable interfaces.
 
+### UI state and dependency ownership
+
+- Each shared feature owns an AndroidX Lifecycle ViewModel and immutable UI
+  state: Profile, Scale, History (including details), and Settings. Screen
+  composables render state and forward actions; they do not construct services.
+- `:composeApp` owns startup/profile routing through `AppViewModel`, keyed
+  ViewModel factories, and tab navigation. ViewModels survive Activity
+  recreation; profile drafts and history selection use `SavedStateHandle`.
+- The Android `Application` owns `AppGraph` and process-lifetime Room/platform
+  instances. `MainActivity` only configures the window and installs
+  `AndroidTrackerApp`, which launches permissions/settings and forwards
+  foreground/background lifecycle events.
+- Constructor injection uses repository/platform interfaces, not a DI
+  framework. Profile recalculation and finalized measurement saving share one
+  write mutex; all weight exports share one export coordinator.
+- Scanning stops and incomplete readings are discarded on background entry,
+  while user-requested scanning resumes on foreground entry. Ordinary tab
+  changes retain the Scale ViewModel; profile editing explicitly stops scans.
+- Feature `@Preview` examples provide sample state without services or
+  ViewModels.
+
 ### Platform scope
 
 - **MVP:** Android app, Android BLE scanner, Room persistence, and Health Connect
