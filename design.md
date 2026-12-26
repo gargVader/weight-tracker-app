@@ -116,7 +116,7 @@ While scanning, show:
 
 Offer a clearly accessible **“Stop scanning”** action. Stopping persists across tabs, rotation, and background/foreground transitions for the current session; **Start weighing** resumes scanning when prerequisites are ready. A fresh launch returns to automatic scanning when ready.
 
-Behind the weigh/status region, show 2–3 subdued concentric soft rings with low contrast and opacity, moving at a slow cadence. Keep the effect dark-mode-friendly and subtle, without changing the layout or obstructing readability. It appears only while searching and gently fades when stopped, backgrounded, or transitioning into live weighing or a result. Use a static equivalent for reduced motion.
+Keep the searching background static and uncluttered.
 
 Do not show “BLE,” “scanning advertisements,” “manufacturer data,” or connection logs.
 
@@ -124,7 +124,7 @@ Do not show “BLE,” “scanning advertisements,” “manufacturer data,” o
 
 Display the changing weight prominently.
 
-Use smooth, restrained transitions without making the value difficult to read. The displayed number must remain accurate; do not show invented intermediate values. The searching ripple fades away rather than continuing as a distracting animation while measuring.
+Use smooth, restrained transitions without making the value difficult to read. The displayed number must remain accurate; do not show invented intermediate values.
 
 ### Settling
 
@@ -238,13 +238,12 @@ Suggested behavior:
 - Button feedback: approximately 100–150 ms.
 - Screen and sheet transitions: approximately 180–250 ms.
 - Measurement confirmation: a brief checkmark or gentle settling transition.
-- Searching: 2–3 slow, low-contrast, low-opacity concentric soft rings behind the weigh/status region. Gently fade them out on Stop, backgrounding, or transition to live weighing or a result; do not continue a distracting ripple while measuring.
 - New history entry: a subtle fade or position transition.
 
 Avoid:
 - Confetti.
 - Bouncing every element.
-- Large or distracting animated backgrounds; the subdued searching ripple is the sole exception.
+- Large or distracting animated backgrounds.
 - Endless spinners without meaningful context.
 - Artificial progress bars.
 - Animations that delay interaction.
@@ -265,7 +264,6 @@ Good moments:
 
 Do not vibrate:
 - For automatic scanning startup or foreground resume.
-- Repeatedly for the searching ripples.
 - For every changing weight value.
 - For incoming scale broadcasts.
 - On every animation frame.
