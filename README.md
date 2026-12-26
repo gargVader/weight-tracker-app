@@ -14,11 +14,11 @@ no membership check.
 
 ## Screenshots
 
-Emulator views with a sample profile and no scale readings.
+Emulator views with a fictional sample profile and no scale readings.
 
-| Scale | History |
+| Weigh | History |
 | :---: | :---: |
-| <img src="docs/screenshots/scale.png" alt="Scale screen" width="220"> | <img src="docs/screenshots/history.png" alt="Empty measurement history" width="220"> |
+| <img src="docs/screenshots/scale.png" alt="Weigh screen" width="220"> | <img src="docs/screenshots/history.png" alt="Empty measurement history" width="220"> |
 | **Settings** | **Profile** |
 | <img src="docs/screenshots/settings.png" alt="Health Connect settings" width="220"> | <img src="docs/screenshots/profile.png" alt="Profile editor with sample values" width="220"> |
 
