@@ -267,9 +267,16 @@ testable interfaces.
 - Constructor injection uses repository/platform interfaces, not a DI
   framework. Profile recalculation and finalized measurement saving share one
   write mutex; all weight exports share one export coordinator.
-- Scanning stops and incomplete readings are discarded on background entry,
-  while user-requested scanning resumes on foreground entry. Ordinary tab
-  changes retain the Scale ViewModel; profile editing explicitly stops scans.
+- Bluetooth permission is requested automatically on opening when needed,
+  independently of first-run profile setup. Health Connect authorization
+  remains separate in Settings. Permission denial does not trigger repeated
+  requests in the current session.
+- Scanning starts automatically once the profile and permission are ready.
+  **Stop scanning** stays effective across tabs, Activity recreation, and
+  background/foreground transitions until **Start weighing** is tapped or a
+  fresh app session begins. Profile editing also explicitly stops scans.
+- Scanning stops and incomplete readings are discarded on background entry;
+  foreground entry resumes scanning only if it has not been explicitly stopped.
 - Feature `@Preview` examples provide sample state without services or
   ViewModels.
 
@@ -399,6 +406,8 @@ Platform entry points and native permission flows remain platform-specific.
      estimates. Save the profile locally, then open the Scale screen.
 
 2. **Scale / live measurement** (`:feature:scale`)
+   - Start scanning automatically when ready; show **Stop scanning** while
+     scanning and **Start weighing** after stopping.
    - Show BLE state and a clear action/status for Bluetooth disabled,
      permission needed, scanning, or waiting for a scale.
    - Show changing live weight while the user stands on the scale.

@@ -51,6 +51,11 @@ See the [SDK compatibility and licensing notes](sdk_cm3_hm/README.md).
 Each feature includes `@Preview` examples using sample state, without ViewModels
 or platform services.
 
+Bluetooth access is requested automatically on opening when needed. Scanning
+starts once the profile and permission are ready. **Stop scanning** keeps it
+stopped for the current session; **Start weighing** resumes it. A fresh launch
+starts automatically again. Scanning pauses in the background.
+
 ## Dependency graph
 
 Arrows show direct project-module dependencies from each `module.yaml`; external
