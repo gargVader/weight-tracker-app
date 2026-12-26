@@ -16,6 +16,9 @@ dependencies:
   - //core/bluetooth
   - $libs.androidx.lifecycle.viewmodel
 
+dependencies@android:
+  - $compose.uiTooling: runtime-only
+
 test-dependencies:
   - org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0
 

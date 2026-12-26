@@ -50,6 +50,10 @@ Domain logic is independent of the scale SDK, Room, and platform adapters.
 See the [SDK compatibility and licensing notes](sdk_cm3_hm/README.md).
 Each feature includes `@Preview` examples using sample state, without ViewModels
 or platform services.
+Preview modules declare Compose UI tooling on their Android runtime classpath.
+After changing module dependencies, reload the project in IntelliJ IDEA before
+refreshing previews. The Kotlin Toolchain module format does not provide a
+debug-only dependency scope, so tooling is also present in Android release builds.
 
 The shared Compose design system is defined in `core/ui`: warm-paper light and
 soft-charcoal dark themes, teal actions, sand dividers, shared spacing and

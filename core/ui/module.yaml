@@ -12,6 +12,9 @@ dependencies:
   - org.jetbrains.kotlinx:kotlinx-datetime:0.7.1
   - //domain
 
+dependencies@android:
+  - $compose.uiTooling: runtime-only
+
 test-dependencies:
   - org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0
 
