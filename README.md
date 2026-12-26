@@ -51,6 +51,13 @@ See the [SDK compatibility and licensing notes](sdk_cm3_hm/README.md).
 Each feature includes `@Preview` examples using sample state, without ViewModels
 or platform services.
 
+The shared Compose design system is defined in `core/ui`: warm-paper light and
+soft-charcoal dark themes, teal actions, sand dividers, shared spacing and
+typography, embedded Bricolage Grotesque display and Instrument Sans UI fonts,
+pill-shaped buttons, and the three-destination bottom navigation. Font license
+notices are in `core/ui/font-licenses`. Screens use these tokens and shared
+controls rather than introducing feature-specific color palettes.
+
 Bluetooth access is requested automatically on opening when needed. Scanning
 starts once the profile and permission are ready. **Stop scanning** keeps it
 stopped for the current session; **Start weighing** resumes it. A fresh launch

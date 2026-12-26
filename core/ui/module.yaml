@@ -16,4 +16,7 @@ test-dependencies:
   - org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0
 
 settings:
-  compose: enabled
+  compose:
+    enabled: true
+    resources:
+      packageName: com.girish.healthtracker.ui.generated.resources
