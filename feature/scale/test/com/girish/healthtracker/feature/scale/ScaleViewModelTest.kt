@@ -43,11 +43,25 @@ class ScaleViewModelTest {
         try {
             runCurrent()
             model.onForeground()
+            assertTrue(model.uiState.value.requestBluetoothPermission)
+            assertTrue(model.consumePermissionRequest())
+            assertFalse(model.consumePermissionRequest())
+            model.onBackground()
+            model.onForeground()
+            runCurrent()
+            assertFalse(model.uiState.value.requestBluetoothPermission)
             model.onPermissionResult(false)
             runCurrent()
             assertEquals(0, scanner.starts)
             assertTrue(model.permissionDenied)
             assertTrue(model.uiState.value.message!!.contains("denied"))
+            model.onBackground()
+            model.onForeground()
+            runCurrent()
+            assertFalse(model.uiState.value.requestBluetoothPermission)
+            assertEquals(0, scanner.starts)
+            model.startScanning()
+            assertTrue(model.consumePermissionRequest())
             model.onPermissionResult(true)
             runCurrent()
             assertEquals(1, scanner.starts)
@@ -71,6 +85,133 @@ class ScaleViewModelTest {
     }
 
     @Test
+    fun openingRequestsPermissionBeforeProfileSetupAndScansWhenProfileIsSaved() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        val scanner = ViewModelScanner()
+        val profiles = ViewModelProfiles(null)
+        val model = model(scanner, ViewModelMeasurements(), { testScheduler.currentTime }, profiles)
+        store.put("scale", model)
+        try {
+            model.onForeground()
+            assertTrue(model.uiState.value.requestBluetoothPermission)
+            assertTrue(model.consumePermissionRequest())
+            model.onPermissionResult(true)
+            runCurrent()
+            assertEquals(0, scanner.starts)
+            profiles.save(testProfile)
+            runCurrent()
+            assertEquals(1, scanner.starts)
+            assertEquals(ScanState.Scanning, model.uiState.value.scanState)
+            profiles.save(testProfile.copy(heightCm = 171))
+            runCurrent()
+            assertEquals(1, scanner.starts)
+        } finally {
+            store.clear()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun stopSurvivesProfileUpdatesAndForegroundReturnButNewSessionStartsAutomatically() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        val scanner = ViewModelScanner()
+        val profiles = ViewModelProfiles()
+        val model = model(scanner, ViewModelMeasurements(), { testScheduler.currentTime }, profiles)
+        store.put("scale", model)
+        try {
+            model.onForeground()
+            model.onPermissionResult(true)
+            runCurrent()
+            assertEquals(1, scanner.starts)
+            model.stopScanning()
+            profiles.save(testProfile.copy(heightCm = 171))
+            model.onBackground()
+            model.onForeground()
+            runCurrent()
+            assertEquals(1, scanner.starts)
+            assertFalse(model.uiState.value.requestBluetoothPermission)
+            store.clear()
+            runCurrent()
+            val fresh = model(scanner, ViewModelMeasurements(), { testScheduler.currentTime }, profiles)
+            store.put("scale", fresh)
+            fresh.onForeground()
+            fresh.onPermissionResult(true)
+            runCurrent()
+            assertEquals(2, scanner.starts)
+        } finally {
+            store.clear()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun permissionGrantAfterStopDoesNotRestartScanning() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        val scanner = ViewModelScanner()
+        val model = model(scanner, ViewModelMeasurements(), { testScheduler.currentTime })
+        store.put("scale", model)
+        try {
+            runCurrent()
+            model.onForeground()
+            assertTrue(model.consumePermissionRequest())
+            model.stopScanning()
+            model.onBackground()
+            model.onPermissionResult(true)
+            model.onForeground()
+            runCurrent()
+            assertEquals(0, scanner.starts)
+            model.startScanning()
+            runCurrent()
+            assertEquals(1, scanner.starts)
+        } finally {
+            store.clear()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun revokedPermissionRequestsAgainWithoutRepeatedScanAttempts() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        val scanner = ViewModelScanner()
+        val profiles = ViewModelProfiles()
+        val model = model(scanner, ViewModelMeasurements(), { testScheduler.currentTime }, profiles)
+        store.put("scale", model)
+        try {
+            model.onForeground()
+            model.onPermissionResult(true)
+            runCurrent()
+            assertEquals(1, scanner.starts)
+            model.onBackground()
+            scanner.permissionGranted = false
+            model.onForeground()
+            runCurrent()
+            assertEquals(2, scanner.starts)
+            assertEquals(ScanState.PermissionRequired, model.uiState.value.scanState)
+            assertTrue(model.consumePermissionRequest())
+            profiles.save(testProfile.copy(heightCm = 171))
+            runCurrent()
+            assertEquals(2, scanner.starts)
+            assertFalse(model.uiState.value.requestBluetoothPermission)
+            scanner.permissionGranted = true
+            model.onPermissionResult(true)
+            runCurrent()
+            assertEquals(3, scanner.starts)
+            assertEquals(ScanState.Scanning, model.uiState.value.scanState)
+        } finally {
+            store.clear()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
     fun finalizedReadingIsSavedOnceAndLiveWeightStaysUnsaved() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val store = ViewModelStore()
@@ -82,8 +223,9 @@ class ScaleViewModelTest {
             runCurrent()
             model.onForeground()
             model.onForeground()
-            model.startScanning()
+            model.onPermissionResult(true)
             runCurrent()
+            assertEquals(1, scanner.starts)
             scanner.events.emit(weight(stable = false))
             runCurrent()
             assertEquals(70.0, model.uiState.value.session.liveWeightKg)
@@ -118,7 +260,7 @@ class ScaleViewModelTest {
         try {
             runCurrent()
             model.onForeground()
-            model.startScanning()
+            model.onPermissionResult(true)
             runCurrent()
             scanner.events.emit(weight(stable = true))
             runCurrent()
@@ -140,9 +282,14 @@ class ScaleViewModelTest {
         }
     }
 
-    private fun model(scanner: ViewModelScanner, measurements: ViewModelMeasurements, elapsedMs: () -> Long): ScaleViewModel =
+    private fun model(
+        scanner: ViewModelScanner,
+        measurements: ViewModelMeasurements,
+        elapsedMs: () -> Long,
+        profiles: ProfileRepository = ViewModelProfiles(),
+    ): ScaleViewModel =
         ScaleViewModel(
-            scanner, ViewModelProfiles(), measurements, WeightExportCoordinator(measurements, NoPermissionStore), Mutex(),
+            scanner, profiles, measurements, WeightExportCoordinator(measurements, NoPermissionStore), Mutex(),
             createMeasurement = { reading, composition ->
                 Measurement("reading", reading.measuredAtEpochMs, 0, reading.weightKg, reading.impedanceOhms, reading.heartRateBpm, Composition(bmi = composition.bmi))
             },
@@ -156,12 +303,18 @@ private class ViewModelScanner : ScaleScanner {
     val events = MutableSharedFlow<Advertisement>()
     override val advertisements = events
     var starts = 0
-    override fun start() { starts++; state.value = ScanState.Scanning }
+    var permissionGranted = true
+    override fun start() {
+        starts++
+        state.value = if (permissionGranted) ScanState.Scanning else ScanState.PermissionRequired
+    }
     override fun stop() { state.value = ScanState.Idle }
 }
 
-private class ViewModelProfiles : ProfileRepository {
-    private val profile = MutableStateFlow<Profile?>(Profile(170, 1990, null, BodyCompositionSex.MALE, 0))
+private val testProfile = Profile(170, 1990, null, BodyCompositionSex.MALE, 0)
+
+private class ViewModelProfiles(initial: Profile? = testProfile) : ProfileRepository {
+    private val profile = MutableStateFlow(initial)
     override fun observe() = profile
     override suspend fun save(profile: Profile) { this.profile.value = profile }
     override suspend fun saveWithRecalculatedMeasurements(profile: Profile, measurements: List<Measurement>) { save(profile) }

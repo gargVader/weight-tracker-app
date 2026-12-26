@@ -32,7 +32,7 @@ fun ScaleScreen(
             ScanState.Idle -> "Scan while this app is visible. Nearby devices access is needed to receive scale broadcasts; Android 11 and earlier require Location permission instead. No pairing is required."
             ScanState.Scanning -> "Listening for CM3-HM broadcasts. Step onto the scale."
             ScanState.PermissionRequired -> "Bluetooth permission is needed. On Android 11 or earlier, allow location access for scanning."
-            ScanState.BluetoothDisabled -> "Enable Bluetooth in your phone settings, then tap Scan."
+            ScanState.BluetoothDisabled -> "Enable Bluetooth in your phone settings, then tap Start weighing."
             ScanState.LocationDisabled -> "Enable Location in your phone settings for Bluetooth scanning on this Android version."
             ScanState.Unsupported -> "This device does not support Bluetooth LE."
             is ScanState.Failed -> scanState.message
@@ -41,7 +41,7 @@ fun ScaleScreen(
         if (scanState == ScanState.Scanning) {
             Button(onClick = onStop) { Text("Stop scanning") }
         } else {
-            Button(onClick = onScan, enabled = scanState != ScanState.Unsupported) { Text("Scan") }
+            Button(onClick = onScan, enabled = scanState != ScanState.Unsupported) { Text("Start weighing") }
         }
         session.liveWeightKg?.let { MetricCard("Live weight", "${decimal(it, 2)} kg") }
         if (session.waitingForImpedance) {

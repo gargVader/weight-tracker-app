@@ -28,6 +28,7 @@ data class ScaleUiState(
     val session: ScaleSessionState = ScaleSessionState(),
     val latest: Measurement? = null,
     val message: String? = null,
+    val requestBluetoothPermission: Boolean = false,
 )
 
 class ScaleViewModel(
@@ -44,7 +45,10 @@ class ScaleViewModel(
     val uiState = mutableState.asStateFlow()
     private var profile: Profile? = null
     private var foreground = false
-    private var scanRequested = false
+    private var scanRequested = true
+    private var permissionGranted = false
+    private var permissionRequestInFlight = false
+    private var scanAttempted = false
     private var sessionJob: Job? = null
     var permissionDenied: Boolean = false
         private set
@@ -52,7 +56,7 @@ class ScaleViewModel(
         reportError(error)
         scanner.stop()
         session.pause()
-        mutableState.update { it.copy(message = error.message ?: "Scale processing failed. Tap Scan to retry.") }
+        mutableState.update { it.copy(message = error.message ?: "Scale processing failed. Tap Start weighing to retry.") }
     }
     private val save = SaveMeasurement(measurements, exporter)
     private val session = ScaleSession(scanner, { profile }, { reading, composition ->
@@ -71,6 +75,7 @@ class ScaleViewModel(
                 Triple(history.firstOrNull(), scan, reading)
             }.collect { (latest, scan, reading) ->
                 mutableState.update { it.copy(latest = latest, scanState = scan, session = reading) }
+                startIfReady()
             }
         }
     }
@@ -79,11 +84,13 @@ class ScaleViewModel(
         if (foreground) return
         foreground = true
         ensureSession()
-        if (scanRequested && profile != null) scanner.start()
+        startIfReady()
     }
 
     fun onBackground() {
         foreground = false
+        scanAttempted = false
+        mutableState.update { it.copy(requestBluetoothPermission = false) }
         scanner.stop()
         session.pause()
         sessionJob?.cancel()
@@ -97,24 +104,39 @@ class ScaleViewModel(
         }
         permissionDenied = false
         scanRequested = true
-        if (foreground) {
-            ensureSession()
-            scanner.start()
-        }
+        scanAttempted = false
+        startIfReady()
     }
 
     fun stopScanning() {
         scanRequested = false
+        mutableState.update { it.copy(requestBluetoothPermission = false) }
         scanner.stop()
         session.pause()
     }
 
     fun onPermissionResult(granted: Boolean) {
+        permissionRequestInFlight = false
+        permissionGranted = granted
         permissionDenied = !granted
-        if (granted) startScanning()
-        else mutableState.update {
-            it.copy(message = "Bluetooth access was denied. Allow it in Android app settings, then tap Scan.")
+        mutableState.update { it.copy(requestBluetoothPermission = false) }
+        if (granted) {
+            scanAttempted = false
+            startIfReady()
+        } else {
+            scanRequested = false
+            mutableState.update {
+                it.copy(message = "Bluetooth access was denied. Allow it in Android app settings, then tap Start weighing.")
+            }
         }
+    }
+
+    fun consumePermissionRequest(): Boolean {
+        val requested = mutableState.value.requestBluetoothPermission
+        mutableState.update { it.copy(requestBluetoothPermission = false) }
+        if (!requested || !foreground || !scanRequested || permissionRequestInFlight || permissionDenied) return false
+        permissionRequestInFlight = true
+        return true
     }
 
     fun dismissMessage() {
@@ -124,6 +146,22 @@ class ScaleViewModel(
     private fun ensureSession() {
         if (sessionJob?.isActive != true) {
             sessionJob = viewModelScope.launch(errors) { session.run() }
+        }
+    }
+
+    private fun startIfReady() {
+        if (!foreground || !scanRequested || permissionRequestInFlight || permissionDenied) return
+        if (!permissionGranted) {
+            mutableState.update { it.copy(requestBluetoothPermission = true) }
+            return
+        }
+        if (profile == null || scanAttempted) return
+        scanAttempted = true
+        ensureSession()
+        scanner.start()
+        if (scanner.state.value == ScanState.PermissionRequired) {
+            permissionGranted = false
+            mutableState.update { it.copy(requestBluetoothPermission = true) }
         }
     }
 
