@@ -1,6 +1,7 @@
 package com.girish.healthtracker.feature.scale
 
 import com.girish.healthtracker.bluetooth.ScaleScanner
+import com.girish.healthtracker.bluetooth.ScanState
 import com.girish.healthtracker.domain.Profile
 import com.girish.healthtracker.domain.BodyCompositionSex
 import com.girish.sdk.cm3hm.BodyComposition
@@ -44,6 +45,7 @@ class ScaleSession(
         launch {
             scanner.advertisements.collect { advertisement ->
                 mutex.withLock {
+                    if (scanner.state.value != ScanState.Scanning) return@withLock
                     consume(assembler.accept(
                         advertisement.companyId,
                         advertisement.manufacturerData,
@@ -56,7 +58,10 @@ class ScaleSession(
         launch {
             while (true) {
                 delay(100)
-                mutex.withLock { consume(assembler.tick(elapsedMs())) }
+                mutex.withLock {
+                    if (scanner.state.value == ScanState.Scanning) consume(assembler.tick(elapsedMs()))
+                    else pause()
+                }
             }
         }
     }

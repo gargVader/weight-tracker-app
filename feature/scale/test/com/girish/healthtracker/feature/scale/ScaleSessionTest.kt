@@ -78,6 +78,26 @@ class ScaleSessionTest {
         assertTrue(readings.isEmpty())
         assertFalse(session.state.value.waitingForImpedance)
     }
+
+    @Test
+    fun ignoresQueuedAdvertisementsAfterScanningStops() = runTest {
+        val scanner = FakeScanner()
+        val readings = mutableListOf<ScaleReading>()
+        val session = ScaleSession(
+            scanner,
+            { Profile(170, 1990, null, BodyCompositionSex.MALE, 0) },
+            { reading, _ -> readings += reading },
+            { testScheduler.currentTime },
+        )
+        backgroundScope.launch { session.run() }
+        runCurrent()
+        scanner.state.value = ScanState.Idle
+        scanner.events.emit(weight(stable = true))
+        advanceTimeBy(5_000)
+        runCurrent()
+        assertTrue(readings.isEmpty())
+        assertFalse(session.state.value.waitingForImpedance)
+    }
 }
 
 private class FakeScanner : ScaleScanner {

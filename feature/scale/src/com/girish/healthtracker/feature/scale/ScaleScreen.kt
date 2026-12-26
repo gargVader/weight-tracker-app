@@ -29,7 +29,7 @@ fun ScaleScreen(
         verticalArrangement = Arrangement.spacedBy(TrackerSpacing.medium),
     ) {
         val status = when (scanState) {
-            ScanState.Idle -> "Scan while this app is visible. No pairing is required."
+            ScanState.Idle -> "Scan while this app is visible. Nearby devices access is needed to receive scale broadcasts; Android 11 and earlier require Location permission instead. No pairing is required."
             ScanState.Scanning -> "Listening for CM3-HM broadcasts. Step onto the scale."
             ScanState.PermissionRequired -> "Bluetooth permission is needed. On Android 11 or earlier, allow location access for scanning."
             ScanState.BluetoothDisabled -> "Enable Bluetooth in your phone settings, then tap Scan."
