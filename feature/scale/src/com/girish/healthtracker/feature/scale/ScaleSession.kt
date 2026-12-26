@@ -92,7 +92,7 @@ class ScaleSession(
     }
 }
 
-private fun monotonicClock(): () -> Long {
+internal fun monotonicClock(): () -> Long {
     val origin = TimeSource.Monotonic.markNow()
     return { origin.elapsedNow().inWholeMilliseconds }
 }

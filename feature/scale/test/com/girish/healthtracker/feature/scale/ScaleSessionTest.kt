@@ -108,7 +108,7 @@ private class FakeScanner : ScaleScanner {
     override fun stop() = Unit
 }
 
-private fun weight(stable: Boolean): Advertisement {
+internal fun weight(stable: Boolean): Advertisement {
     val value = (if (stable) Int.MIN_VALUE else 0) or (3 shl 18) or 70_000
     val payload = byteArrayOf(
         (value ushr 24).toByte(), (value ushr 16).toByte(),
