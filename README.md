@@ -14,9 +14,7 @@ no membership check.
 
 ## Demo
 
-<video src="docs/video/demo_video.mp4" controls width="320"></video>
-
-[Watch the demo video](docs/video/demo_video.mp4).
+<img src="docs/video/demo.gif" alt="Weight Tracker demo" width="320">
 
 ## Screenshots
 
